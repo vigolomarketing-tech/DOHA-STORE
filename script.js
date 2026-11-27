@@ -7,7 +7,7 @@ const PRODUCTS = [
   {
     id: "remera-doha-black",
     name: "Remera DOHA Black",
-    price: 28000,
+    price: 30000,
     category: "Remeras",
     image: "assets/imagenes-productos/product-remera-black.png",
     sizes: ["S", "M", "L", "XL"],
@@ -15,7 +15,7 @@ const PRODUCTS = [
   {
     id: "remera-doha-white",
     name: "Remera DOHA White",
-    price: 28000,
+    price: 30000,
     category: "Remeras",
     image: "assets/imagenes-productos/product-remera-white.png",
     sizes: ["S", "M", "L", "XL"],
@@ -46,6 +46,10 @@ const PRODUCTS = [
   },
 ];
 
+const isPromo = p => p && (p.category === "Remeras" || p.id === "remera-mujer-doha");
+function promoDiscount(items) {
+  return Math.floor(items.reduce((sum, item) => sum + (isPromo(PRODUCTS.find(p => p.id === item.id)) ? item.quantity : 0), 0) / 2) * 10000;
+}
 const CART_STORAGE_KEY = "doha-store-cart";
 const CUSTOMER_PLACEHOLDER = "Nombre del cliente pendiente de completar";
 
@@ -183,7 +187,7 @@ function renderProducts() {
         <article class="product-card">
           <div class="product-media">
             <img src="${product.image}" alt="${product.name}" loading="lazy">
-            <span class="product-badge">${product.category}</span>
+            <span class="product-badge">${isPromo(product) ? "2 por $50.000" : product.category}</span>
           </div>
           <div class="product-info">
             <div class="product-title-line">
@@ -226,7 +230,7 @@ function renderProducts() {
     button.addEventListener("click", () => {
       const productId = button.dataset.buyProduct;
       const { product, size, quantity } = getProductSelection(productId);
-      const total = product.price * quantity;
+      const total = product.price * quantity - promoDiscount([{id: product.id, quantity}]);
       const message = [
         "Hola DOHA STORE, quiero comprar este producto:",
         "",
@@ -272,7 +276,10 @@ function renderCart() {
   }, 0);
 
   cartCount.textContent = totalQuantity;
-  cartTotal.textContent = formatPrice(totalPrice);
+  cartTotal.textContent = formatPrice(totalPrice - promoDiscount(state.cart));
+  let promo = document.querySelector('[data-promo-saving]');
+  if (!promo) { promo = document.createElement('p'); promo.dataset.promoSaving = ''; cartTotal.parentElement.after(promo); }
+  promo.textContent = promoDiscount(state.cart) ? 'Ahorro: ' + formatPrice(promoDiscount(state.cart)) : 'Promo remeras: 2 por $50.000';
   cartEmpty.classList.toggle("is-visible", state.cart.length === 0);
 
   cartItems.innerHTML = state.cart
@@ -359,7 +366,8 @@ function checkoutCart() {
     "Productos:",
     ...lines,
     "",
-    `Total: ${formatPrice(total)}`,
+    `Descuento promoción: ${formatPrice(promoDiscount(state.cart))}`,
+    `Total: ${formatPrice(total - promoDiscount(state.cart))}`,
   ].join("\n");
 
   openWhatsApp(message);
