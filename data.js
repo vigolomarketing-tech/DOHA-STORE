@@ -21,7 +21,7 @@ const CATEGORIES = [
   { name: "Pantalones", image: IMG + "pantalon-cargo-beige.webp", alt: "Pantalones DOHA" },
   { name: "Shorts", image: IMG + "short-blanco.webp", alt: "Shorts DOHA" },
   { name: "Musculosas", image: IMG + "musculosa-gris.webp", alt: "Musculosas DOHA" },
-  { name: "Pilusos", image: IMG + "product-piluso.webp", alt: "Pilusos DOHA" },
+  { name: "Pilusos", image: IMG + "piluso-doha.webp", alt: "Pilusos DOHA" },
 ];
 
 // price: null => se muestra "Consultar" y se pide por WhatsApp (sin carrito).
@@ -68,6 +68,5 @@ const PRODUCTS = [
   // Musculosas
   { id: "musculosa-gris", name: "Musculosa Gris", price: 24000, category: "Musculosas", image: IMG + "musculosa-gris.webp", sizes: S4 },
 
-  // Pilusos — PENDIENTE CLIENTE: reemplazar por foto real.
-  { id: "piluso-doha", name: "Piluso DOHA", price: 22000, category: "Pilusos", image: IMG + "product-piluso.webp", sizes: ["Único"] },
+  { id: "piluso-doha", name: "Piluso DOHA", price: 22000, category: "Pilusos", image: IMG + "piluso-doha.webp", sizes: ["Único"] },
 ];
