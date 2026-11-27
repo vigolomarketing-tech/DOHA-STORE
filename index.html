@@ -1,41 +1,64 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOHA STORE | Streetwear argentino</title>
     <meta
       name="description"
-      content="DOHA STORE. Remeras, musculosas, pilusos y streetwear premium argentino. Envíos a todo el país."
+      content="DOHA STORE: remeras, musculosas, pilusos, camisas y shorts de diseño argentino. Armá tu carrito y pedí por WhatsApp. Envíos a todo el país."
     />
-    <title>DOHA STORE | Streetwear Premium Argentino</title>
-    <link rel="icon" type="image/png" href="assets/logo.png?v=2" />
+    <meta name="theme-color" content="#07070a" />
+    <link rel="canonical" href="https://vigolomarketing-tech.github.io/doha-store/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="DOHA STORE" />
+    <meta property="og:title" content="DOHA STORE | Streetwear argentino" />
+    <meta property="og:description" content="Remeras, musculosas, pilusos, camisas y shorts. Diseño argentino, actitud urbana. Pedí por WhatsApp." />
+    <meta property="og:url" content="https://vigolomarketing-tech.github.io/doha-store/" />
+    <meta property="og:image" content="https://vigolomarketing-tech.github.io/doha-store/assets/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="styles.css?v=5" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ClothingStore",
+        "name": "DOHA STORE",
+        "description": "Tienda de ropa urbana argentina: remeras, musculosas, pilusos, camisas y shorts.",
+        "url": "https://vigolomarketing-tech.github.io/doha-store/",
+        "image": "https://vigolomarketing-tech.github.io/doha-store/assets/og-image.jpg",
+        "telephone": "+5491128074105",
+        "areaServed": "AR",
+        "address": { "@type": "PostalAddress", "addressCountry": "AR", "addressRegion": "Buenos Aires" },
+        "sameAs": ["https://www.instagram.com/doha.storeok/"]
+      }
+    </script>
   </head>
   <body>
     <header class="site-header" data-header>
-      <a class="brand" href="#inicio" aria-label="Ir al inicio de DOHA STORE">
-        <span class="logo-slot logo-slot--header" data-logo-slot>
-          <img src="assets/logo-superior.png" alt="Logo DOHA" data-logo-img />
-          <span class="logo-fallback">DOHA</span>
-        </span>
+      <a class="brand" href="#inicio" aria-label="DOHA STORE, ir al inicio">
+        <img src="assets/logo.webp" alt="" width="44" height="44" />
+        <span>DOHA</span>
       </a>
 
-      <button class="nav-toggle" type="button" data-nav-toggle aria-label="Abrir menú" aria-expanded="false">
-        <span></span>
-        <span></span>
-      </button>
-
       <nav class="main-nav" data-nav aria-label="Navegación principal">
-        <a href="#inicio">Inicio</a>
-        <a href="#productos">Productos</a>
         <a href="#coleccion">Colección</a>
+        <a href="#productos">Productos</a>
         <a href="#nosotros">Nosotros</a>
+        <a href="#como-comprar">Cómo comprar</a>
         <a href="#contacto">Contacto</a>
       </nav>
 
@@ -47,130 +70,106 @@
         </svg>
         <span class="cart-count" data-cart-count>0</span>
       </button>
+
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span>
+      </button>
     </header>
 
     <main>
+      <!-- HERO -->
       <section class="hero" id="inicio">
-        <div class="hero-atmosphere" aria-hidden="true">
-          <span class="urban-light urban-light--one"></span>
-          <span class="urban-light urban-light--two"></span>
-          <span class="urban-grid"></span>
-          <span class="urban-texture"></span>
-          <span class="urban-line urban-line--one"></span>
-          <span class="urban-line urban-line--two"></span>
-        </div>
-        <div class="hero-scrim" aria-hidden="true"></div>
-        <div class="hero-content reveal-on-load">
-          <div class="logo-slot logo-slot--hero" data-logo-slot>
-            <img src="assets/banner-nosotros.png" alt="DOHA Store - Diseño argentino y actitud urbana" data-logo-img />
-            <span class="logo-fallback">DOHA</span>
-          </div>
-          <p class="eyebrow">Nueva colección urbana</p>
-          <h1>DOHA STORE</h1>
-          <p class="hero-copy">Streetwear argentino. Minimalismo, actitud y calidad.</p>
+        <div class="hero-orb hero-orb--one" aria-hidden="true"></div>
+        <div class="hero-orb hero-orb--two" aria-hidden="true"></div>
+
+        <div class="hero-copy reveal">
+          <p class="eyebrow">Nueva colección · DOHA STORE</p>
+          <h1>Streetwear argentino con <em>actitud</em>.</h1>
+          <p class="lead">
+            Minimalismo, calidad y diseño pensado para todos los días. Remeras, musculosas, pilusos, camisas y shorts.
+          </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#coleccion">Ver colección</a>
-            <a
-              class="btn btn-secondary"
-              href="https://wa.me/541128074105"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-whatsapp-general
-            >
-              Comprar por WhatsApp
-            </a>
+            <a class="btn btn-primary" href="#productos">Ver productos</a>
+            <a class="btn btn-ghost" href="#" data-whatsapp-general>Pedí por WhatsApp</a>
           </div>
-          <div class="hero-meta" aria-label="Características de marca">
-            <span>Premium basics</span>
-            <span>Edición urbana</span>
-            <span>Buenos Aires</span>
-          </div>
+          <ul class="hero-pills" aria-label="Beneficios">
+            <li>Envíos a todo el país</li>
+            <li>2 remeras por $ 50.000</li>
+            <li>Mercado Pago</li>
+          </ul>
         </div>
-        <div class="hero-visual reveal-on-load" aria-hidden="true">
-          <div class="hero-editorial-card">
-            <span class="drop-kicker">DROP 01</span>
-            <strong>URBAN ESSENTIALS</strong>
-            <span>DOHA / BUENOS AIRES</span>
+
+        <div class="hero-stage reveal" data-tilt>
+          <svg class="hero-ring" viewBox="0 0 300 300" aria-hidden="true">
+            <defs><path id="ring" d="M150,150 m-118,0 a118,118 0 1,1 236,0 a118,118 0 1,1 -236,0" /></defs>
+            <text><textPath href="#ring">DOHA STORE • DISEÑO ARGENTINO • ACTITUD URBANA • </textPath></text>
+          </svg>
+          <div class="hero-card" data-tilt-card>
+            <img
+              src="assets/banner-nosotros.webp"
+              alt="DOHA Store: diseño argentino, actitud urbana"
+              width="1400"
+              height="747"
+              fetchpriority="high"
+            />
           </div>
-          <div class="hero-product-lines">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
+          <span class="float-chip float-chip--a">Drop 01</span>
+          <span class="float-chip float-chip--b">Buenos Aires</span>
         </div>
       </section>
 
+      <!-- CINTA -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Remeras</span><span>Musculosas</span><span>Pilusos</span><span>Camisas</span><span>Shorts</span><span>Envíos a todo el país</span>
+          <span>Remeras</span><span>Musculosas</span><span>Pilusos</span><span>Camisas</span><span>Shorts</span><span>Envíos a todo el país</span>
+        </div>
+      </div>
+
+      <!-- COLECCIÓN: CARRUSEL -->
       <section class="section collection" id="coleccion">
-        <div class="section-head">
-          <p class="eyebrow">Colección destacada</p>
-          <h2>Prendas simples con presencia.</h2>
-          <p>Elegí por categoría y armá tu uniforme urbano con piezas versátiles, limpias y listas para todos los días.</p>
-        </div>
-
-        <div class="category-grid">
-          <article class="category-card">
-            <img src="assets/imagenes-productos/category-remeras.png" alt="Remeras DOHA" />
-            <div>
-              <p>01</p>
-              <h3>Remeras</h3>
-              <a href="#productos" data-filter-link="Remeras">Ver productos</a>
-            </div>
-          </article>
-          <article class="category-card">
-            <img src="assets/imagenes-productos/category-musculosas.png" alt="Musculosas DOHA" />
-            <div>
-              <p>02</p>
-              <h3>Musculosas</h3>
-              <a href="#productos" data-filter-link="Musculosas">Ver productos</a>
-            </div>
-          </article>
-          <article class="category-card">
-            <img src="assets/imagenes-productos/category-pilusos.png" alt="Pilusos DOHA" />
-            <div>
-              <p>03</p>
-              <h3>Pilusos</h3>
-              <a href="#productos" data-filter-link="Pilusos">Ver productos</a>
-            </div>
-          </article>
-          <article class="category-card">
-            <img src="assets/imagenes-productos/category-mujer.png" alt="Ropa de mujer DOHA" />
-            <div>
-              <p>04</p>
-              <h3>Mujer</h3>
-              <a href="#productos" data-filter-link="Mujer">Ver productos</a>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="section products-section" id="productos">
-        <div class="section-head section-head--row">
+        <div class="section-head section-head--row reveal">
           <div>
-            <p class="eyebrow">Catálogo inicial</p>
-            <h2>Drop esencial DOHA.</h2>
+            <p class="eyebrow">Colección</p>
+            <h2>Prendas simples con presencia.</h2>
           </div>
-          <p>Elegí talle, cantidad y comprá directo por carrito o WhatsApp con atención personalizada.</p>
+          <div class="carousel-nav">
+            <button type="button" data-carousel-prev aria-label="Ver categorías anteriores">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button type="button" data-carousel-next aria-label="Ver más categorías">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
         </div>
-
-        <div class="product-toolbar" aria-label="Filtros de productos">
-          <button class="filter-chip is-active" type="button" data-filter="Todos">Todos</button>
-          <button class="filter-chip" type="button" data-filter="Remeras">Remeras</button>
-          <button class="filter-chip" type="button" data-filter="Musculosas">Musculosas</button>
-          <button class="filter-chip" type="button" data-filter="Pilusos">Pilusos</button>
-          <button class="filter-chip" type="button" data-filter="Mujer">Mujer</button>
-        </div>
-
-        <div class="product-grid" data-product-grid></div>
+        <div class="carousel" data-carousel tabindex="0" aria-label="Categorías de la colección"></div>
       </section>
 
-      <section class="section brand-story" id="nosotros">
-        <div class="story-layout">
-          <img class="story-logo" src="assets/logo-superior.png" alt="Logo DOHA Store" loading="lazy" />
-          <div>
+      <!-- PRODUCTOS (sección clara con borde curvo) -->
+      <section class="products-section" id="productos">
+        <div class="products-inner">
+          <div class="section-head section-head--row reveal">
+            <div>
+              <p class="eyebrow">Catálogo</p>
+              <h2>Drop esencial DOHA.</h2>
+            </div>
+            <p>Elegí talle y cantidad. Comprás por carrito o consultás directo por WhatsApp.</p>
+          </div>
+
+          <div class="filters" data-filters role="group" aria-label="Filtrar por categoría"></div>
+          <div class="product-grid" data-product-grid></div>
+        </div>
+      </section>
+
+      <!-- NOSOTROS -->
+      <section class="brand-story" id="nosotros">
+        <div class="story-inner">
+          <div class="story-visual reveal">
+            <img src="assets/logo-superior.webp" alt="Logo DOHA Store" width="900" height="510" loading="lazy" />
+          </div>
+          <div class="story-text reveal">
             <p class="eyebrow">Marca</p>
             <h2>Diseño argentino, actitud urbana.</h2>
-          </div>
-          <div class="story-text">
             <p>
               DOHA nace de una de las mayores alegrías del pueblo argentino: la consagración de Argentina como campeona
               del mundo en Qatar 2022.
@@ -185,105 +184,117 @@
             </p>
           </div>
         </div>
-      </section>
 
-      <section class="section benefits" aria-label="Beneficios de compra">
-        <div class="benefit-card">
-          <span>01</span>
-          <h3>Envíos a todo el país</h3>
-          <p>Coordinamos tu pedido para que llegue de forma rápida y segura.</p>
-        </div>
-        <div class="benefit-card">
-          <span>02</span>
-          <h3>Pagos por Mercado Pago</h3>
-          <p>Aboná con medios de pago flexibles y confirmación simple.</p>
-        </div>
-        <div class="benefit-card">
-          <span>03</span>
-          <h3>Cambios por talle</h3>
-          <p>Te acompañamos para encontrar el calce correcto.</p>
-        </div>
-        <div class="benefit-card">
-          <span>04</span>
-          <h3>Atención por WhatsApp</h3>
-          <p>Compra personalizada, clara y sin vueltas.</p>
+        <div class="steps" id="como-comprar">
+          <div class="section-head reveal">
+            <p class="eyebrow">Cómo comprar</p>
+            <h2>Tres pasos y listo.</h2>
+          </div>
+          <ol class="steps-list">
+            <li class="reveal"><span>1</span><h3>Elegí tu prenda</h3><p>Mirá el catálogo, elegí talle y cantidad.</p></li>
+            <li class="reveal"><span>2</span><h3>Mandá el pedido</h3><p>Completá tu nombre en el carrito y finalizá por WhatsApp.</p></li>
+            <li class="reveal"><span>3</span><h3>Pagá y recibilo</h3><p>Coordinamos el pago por Mercado Pago y el envío a todo el país.</p></li>
+          </ol>
+          <ul class="benefits">
+            <li class="reveal"><strong>Envíos a todo el país</strong><span>Tu pedido llega rápido y seguro.</span></li>
+            <li class="reveal"><strong>Mercado Pago</strong><span>Pagá con medios flexibles.</span></li>
+            <li class="reveal"><strong>Cambios por talle</strong><span>Te ayudamos a encontrar tu calce.</span></li>
+            <li class="reveal"><strong>Atención por WhatsApp</strong><span>Compra personalizada y sin vueltas.</span></li>
+          </ul>
         </div>
       </section>
 
-      <section class="section community" id="contacto">
-        <div>
+      <!-- COMUNIDAD -->
+      <section class="community" id="contacto">
+        <div class="community-card reveal">
           <p class="eyebrow">Comunidad</p>
           <h2>Usá DOHA. Mostrá tu estilo.</h2>
           <p>Seguinos para ver lanzamientos, looks reales y próximos drops.</p>
+          <div class="hero-actions">
+            <a class="btn btn-dark" href="https://www.instagram.com/doha.storeok/" target="_blank" rel="noopener noreferrer">
+              Seguinos en Instagram
+            </a>
+            <a class="btn btn-outline-dark" href="#" data-whatsapp-general>Escribinos por WhatsApp</a>
+          </div>
         </div>
-        <a class="btn btn-primary" href="https://www.instagram.com/doha.storeok/" target="_blank" rel="noopener noreferrer">
-          Seguinos en Instagram
-        </a>
       </section>
     </main>
 
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <img src="assets/logo.webp" alt="Logo DOHA" width="64" height="64" loading="lazy" />
+        <p>Streetwear argentino. Minimalismo, actitud y calidad.</p>
+      </div>
+      <div>
+        <h3>Navegá</h3>
+        <a href="#coleccion">Colección</a>
+        <a href="#productos">Productos</a>
+        <a href="#nosotros">Nosotros</a>
+        <a href="#como-comprar">Cómo comprar</a>
+      </div>
+      <div>
+        <h3>Contacto</h3>
+        <a href="#" data-whatsapp-general>WhatsApp</a>
+        <a href="https://www.instagram.com/doha.storeok/" target="_blank" rel="noopener noreferrer">Instagram @doha.storeok</a>
+        <span>Buenos Aires, Argentina</span>
+      </div>
+      <p class="footer-credit">
+        © <span data-year>2026</span> DOHA STORE ·
+        <a href="https://vigolowebstudio.com" target="_blank" rel="noopener noreferrer">Web hecha por Vigolo Web Studio</a>
+      </p>
+    </footer>
+
+    <!-- CARRITO -->
     <div class="cart-overlay" data-cart-overlay></div>
     <aside class="cart-panel" data-cart-panel aria-hidden="true" aria-labelledby="cart-title">
-      <div class="cart-panel__head">
+      <div class="cart-head">
         <div>
           <p class="eyebrow">Tu compra</p>
           <h2 id="cart-title">Carrito DOHA</h2>
         </div>
         <button class="icon-button" type="button" data-cart-close aria-label="Cerrar carrito">
-          <span></span>
-          <span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
 
-      <div class="cart-items" data-cart-items></div>
-      <p class="cart-empty" data-cart-empty>Tu carrito está vacío. Elegí una prenda y empezamos.</p>
-
-      <div class="cart-summary">
-        <div>
-          <span>Total</span>
-          <strong data-cart-total>$0</strong>
-        </div>
-        <button class="btn btn-primary" type="button" data-cart-checkout>Finalizar por WhatsApp</button>
-        <button class="btn btn-ghost" type="button" data-cart-clear>Vaciar carrito</button>
+      <div class="cart-body">
+        <div class="cart-items" data-cart-items></div>
+        <p class="cart-empty" data-cart-empty>Tu carrito está vacío. Elegí una prenda y empezamos.</p>
       </div>
+
+      <form class="cart-footer" data-cart-form novalidate>
+        <p class="promo-note" data-promo-note></p>
+        <div class="cart-fields" data-cart-fields>
+          <label class="field">
+            <span>Tu nombre</span>
+            <input type="text" name="nombre" autocomplete="name" placeholder="Nombre y apellido" required />
+          </label>
+          <label class="field">
+            <span>Localidad y provincia</span>
+            <input type="text" name="localidad" autocomplete="address-level2" placeholder="Ej: Quilmes, Buenos Aires" />
+          </label>
+          <label class="field">
+            <span>Aclaraciones (opcional)</span>
+            <input type="text" name="notas" placeholder="Algo que quieras avisarnos" />
+          </label>
+        </div>
+        <div class="cart-total">
+          <span>Total</span>
+          <strong data-cart-total>$ 0</strong>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Finalizar por WhatsApp</button>
+        <button class="btn-link" type="button" data-cart-clear>Vaciar carrito</button>
+      </form>
     </aside>
 
     <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-    <a
-      class="whatsapp-float"
-      href="https://wa.me/541128074105"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Consultar por WhatsApp"
-      data-whatsapp-general
-    >
-      WhatsApp
+    <a class="whatsapp-float" href="#" data-whatsapp-general aria-label="Consultar por WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.500z"/></svg>
+      <span>WhatsApp</span>
     </a>
 
-    <footer class="site-footer">
-      <div class="footer-brand">
-        <span class="logo-slot logo-slot--footer" data-logo-slot>
-          <img src="assets/logo.png?v=2" alt="Logo DOHA" data-logo-img />
-          <span class="logo-fallback">DOHA</span>
-        </span>
-        <p>Streetwear argentino. Minimalismo, actitud y calidad.</p>
-      </div>
-      <div>
-        <h3>Links rápidos</h3>
-        <a href="#inicio">Inicio</a>
-        <a href="#productos">Productos</a>
-        <a href="#coleccion">Colección</a>
-        <a href="#nosotros">Nosotros</a>
-      </div>
-      <div>
-        <h3>Contacto</h3>
-        <a href="https://wa.me/541128074105" target="_blank" rel="noopener noreferrer" data-whatsapp-general>WhatsApp</a>
-        <a href="https://www.instagram.com/doha.storeok/" target="_blank" rel="noopener noreferrer">Instagram @doha.storeok</a>
-        <span>Buenos Aires, Argentina</span>
-      </div>
-    </footer>
-
-    <script src="script.js?v=2"></script>
+    <script src="data.js"></script>
+    <script src="script.js?v=3"></script>
   </body>
 </html>

@@ -1,31 +1,11 @@
 # DOHA STORE
 
-Web e-commerce premium para marca de ropa urbana.
+Tienda web de streetwear argentino. HTML + CSS + JavaScript, sin build: se abre con doble clic y se publica en GitHub Pages.
 
-## Tecnologías
+## Dónde se edita todo
+- `data.js`: WhatsApp, promo, categorías, productos, precios, talles y fotos.
+- Fotos: `assets/imagenes-productos/` (nombres sin tildes ni espacios, de preferencia `.webp`).
+- `PENDIENTE`: reemplazar las imágenes de camisa y short por fotos reales y confirmar el WhatsApp de ventas.
 
-* HTML
-* CSS
-* JavaScript
-
-## Funcionalidades
-
-* Catálogo de productos
-* Carrito
-* Compra por WhatsApp
-* Diseño responsive
-* Estética premium streetwear
-
-## Deploy
-
-Proyecto preparado para GitHub Pages.
-
-## Instrucciones para subirlo a GitHub Pages
-
-1. Crear repositorio en GitHub llamado `doha-store`.
-2. Subir todos los archivos del proyecto.
-3. Ir a `Settings > Pages`.
-4. En `Branch` elegir `main`.
-5. En carpeta elegir `root`.
-6. Guardar.
-7. Abrir el link generado por GitHub Pages.
+## Funciones
+Catálogo con filtros, carrusel de categorías, carrito con promo automática (2 remeras por $ 50.000) y pedido por WhatsApp con nombre y localidad.

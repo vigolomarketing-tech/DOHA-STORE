@@ -1,420 +1,372 @@
-// ===== Configuración rápida DOHA =====
-// Número oficial en formato internacional sin signos.
-const WHATSAPP_NUMBER = "541128074105";
+// ===== DOHA STORE — lógica de la tienda (datos en data.js) =====
+const CART_KEY = "doha-store-cart";
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-// Editá productos, precios, talles e imágenes desde este bloque.
-const PRODUCTS = [
-  {
-    id: "remera-doha-black",
-    name: "Remera DOHA Black",
-    price: 30000,
-    category: "Remeras",
-    image: "assets/imagenes-productos/product-remera-black.png",
-    sizes: ["S", "M", "L", "XL"],
-  },
-  {
-    id: "remera-doha-white",
-    name: "Remera DOHA White",
-    price: 30000,
-    category: "Remeras",
-    image: "assets/imagenes-productos/product-remera-white.png",
-    sizes: ["S", "M", "L", "XL"],
-  },
-  {
-    id: "musculosa-doha",
-    name: "Musculosa DOHA",
-    price: 24000,
-    category: "Musculosas",
-    image: "assets/imagenes-productos/product-musculosa.png",
-    sizes: ["S", "M", "L", "XL"],
-  },
-  {
-    id: "piluso-doha",
-    name: "Piluso DOHA",
-    price: 22000,
-    category: "Pilusos",
-    image: "assets/imagenes-productos/product-piluso.png",
-    sizes: ["Único"],
-  },
-  {
-    id: "remera-mujer-doha",
-    name: "Remera Mujer DOHA",
-    price: 30000,
-    category: "Mujer",
-    image: "assets/imagenes-productos/product-mujer.png",
-    sizes: ["XS", "S", "M", "L"],
-  },
-];
+const money = (n) => "$ " + n.toLocaleString("es-AR", { maximumFractionDigits: 0 });
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const byId = (id) => PRODUCTS.find((p) => p.id === id);
+const cartKey = (i) => `${i.id}__${i.size}`;
 
-const isPromo = p => p && (p.category === "Remeras" || p.id === "remera-mujer-doha");
-function promoDiscount(items) {
-  return Math.floor(items.reduce((sum, item) => sum + (isPromo(PRODUCTS.find(p => p.id === item.id)) ? item.quantity : 0), 0) / 2) * 10000;
-}
-const CART_STORAGE_KEY = "doha-store-cart";
-const CUSTOMER_PLACEHOLDER = "Nombre del cliente pendiente de completar";
+const state = { cart: loadCart(), filter: "Todos", picks: {} };
 
-const formatter = new Intl.NumberFormat("es-AR", {
-  style: "currency",
-  currency: "ARS",
-  maximumFractionDigits: 0,
-});
+const grid = $("[data-product-grid]");
+const toast = $("[data-toast]");
 
-const state = {
-  cart: loadCart(),
-  activeFilter: "Todos",
-};
-
-const productGrid = document.querySelector("[data-product-grid]");
-const cartPanel = document.querySelector("[data-cart-panel]");
-const cartOverlay = document.querySelector("[data-cart-overlay]");
-const cartItems = document.querySelector("[data-cart-items]");
-const cartEmpty = document.querySelector("[data-cart-empty]");
-const cartCount = document.querySelector("[data-cart-count]");
-const cartTotal = document.querySelector("[data-cart-total]");
-const toast = document.querySelector("[data-toast]");
-const nav = document.querySelector("[data-nav]");
-const navToggle = document.querySelector("[data-nav-toggle]");
-const header = document.querySelector("[data-header]");
-
-document.addEventListener("DOMContentLoaded", () => {
-  setupLogoFallbacks();
-  renderProducts();
-  renderCart();
-  bindEvents();
-  updateHeaderState();
-});
-
-function bindEvents() {
-  document.querySelectorAll("[data-cart-open]").forEach((button) => {
-    button.addEventListener("click", openCart);
-  });
-
-  document.querySelector("[data-cart-close]").addEventListener("click", closeCart);
-  cartOverlay.addEventListener("click", closeCart);
-
-  document.querySelector("[data-cart-clear]").addEventListener("click", () => {
-    state.cart = [];
-    persistCart();
-    renderCart();
-    showToast("Carrito vaciado.");
-  });
-
-  document.querySelector("[data-cart-checkout]").addEventListener("click", checkoutCart);
-
-  document.querySelectorAll("[data-whatsapp-general]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      openWhatsApp("Hola DOHA STORE, quiero hacer una consulta sobre la colección.");
-    });
-  });
-
-  document.querySelectorAll("[data-filter]").forEach((button) => {
-    button.addEventListener("click", () => setFilter(button.dataset.filter));
-  });
-
-  document.querySelectorAll("[data-filter-link]").forEach((link) => {
-    link.addEventListener("click", () => setFilter(link.dataset.filterLink));
-  });
-
-  navToggle.addEventListener("click", () => {
-    const isOpen = document.body.classList.toggle("nav-open");
-    navToggle.setAttribute("aria-expanded", String(isOpen));
-  });
-
-  nav.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      document.body.classList.remove("nav-open");
-      navToggle.setAttribute("aria-expanded", "false");
-    });
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeCart();
-      document.body.classList.remove("nav-open");
-      navToggle.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  window.addEventListener("scroll", updateHeaderState, { passive: true });
-}
-
-function setupLogoFallbacks() {
-  document.querySelectorAll("[data-logo-slot]").forEach((slot) => {
-    const img = slot.querySelector("[data-logo-img]");
-    if (!img) return;
-
-    img.addEventListener("load", () => {
-      if (img.naturalWidth > 0) {
-        slot.classList.add("has-logo");
-      }
-    });
-
-    img.addEventListener("error", () => {
-      slot.classList.remove("has-logo");
-      img.setAttribute("aria-hidden", "true");
-    });
-
-    if (img.complete && img.naturalWidth > 0) {
-      slot.classList.add("has-logo");
-    }
-  });
-}
-
-function updateHeaderState() {
-  header.classList.toggle("is-scrolled", window.scrollY > 12);
-}
-
-function setFilter(filter) {
-  state.activeFilter = filter || "Todos";
-  document.querySelectorAll("[data-filter]").forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.filter === state.activeFilter);
-  });
-  renderProducts();
-}
-
-function renderProducts() {
-  const productsToRender =
-    state.activeFilter === "Todos"
-      ? PRODUCTS
-      : PRODUCTS.filter((product) => product.category === state.activeFilter);
-
-  productGrid.innerHTML = productsToRender
-    .map((product) => {
-      const sizeOptions = product.sizes.map((size) => `<option value="${size}">${size}</option>`).join("");
-
-      return `
-        <article class="product-card">
-          <div class="product-media">
-            <img src="${product.image}" alt="${product.name}" loading="lazy">
-            <span class="product-badge">${isPromo(product) ? "2 por $50.000" : product.category}</span>
-          </div>
-          <div class="product-info">
-            <div class="product-title-line">
-              <h3>${product.name}</h3>
-              <span class="price">${formatPrice(product.price)}</span>
-            </div>
-            <div class="product-controls">
-              <label class="field">
-                <span>Talle</span>
-                <select data-size-for="${product.id}" aria-label="Elegir talle para ${product.name}">
-                  ${sizeOptions}
-                </select>
-              </label>
-              <label class="field">
-                <span>Cantidad</span>
-                <input data-qty-for="${product.id}" type="number" min="1" max="20" value="1" aria-label="Cantidad para ${product.name}">
-              </label>
-            </div>
-            <div class="product-actions">
-              <button class="btn btn-primary" type="button" data-add-product="${product.id}">Agregar al carrito</button>
-              <button class="btn btn-secondary" type="button" data-buy-product="${product.id}">Comprar por WhatsApp</button>
-            </div>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-
-  productGrid.querySelectorAll("[data-add-product]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const productId = button.dataset.addProduct;
-      const payload = getProductSelection(productId);
-      addToCart(payload.product, payload.size, payload.quantity);
-      openCart();
-      showToast("Producto agregado al carrito.");
-    });
-  });
-
-  productGrid.querySelectorAll("[data-buy-product]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const productId = button.dataset.buyProduct;
-      const { product, size, quantity } = getProductSelection(productId);
-      const total = product.price * quantity - promoDiscount([{id: product.id, quantity}]);
-      const message = [
-        "Hola DOHA STORE, quiero comprar este producto:",
-        "",
-        `Cliente: ${CUSTOMER_PLACEHOLDER}`,
-        `Producto: ${product.name}`,
-        `Talle: ${size}`,
-        `Cantidad: ${quantity}`,
-        `Total: ${formatPrice(total)}`,
-      ].join("\n");
-      openWhatsApp(message);
-    });
-  });
-}
-
-function getProductSelection(productId) {
-  const product = PRODUCTS.find((item) => item.id === productId);
-  const size = document.querySelector(`[data-size-for="${productId}"]`).value;
-  const quantityInput = document.querySelector(`[data-qty-for="${productId}"]`);
-  const quantity = Math.max(1, Number.parseInt(quantityInput.value, 10) || 1);
-
-  quantityInput.value = quantity;
-  return { product, size, quantity };
-}
-
-function addToCart(product, size, quantity) {
-  const existingItem = state.cart.find((item) => item.id === product.id && item.size === size);
-
-  if (existingItem) {
-    existingItem.quantity += quantity;
-  } else {
-    state.cart.push({ id: product.id, size, quantity });
-  }
-
-  persistCart();
-  renderCart();
-}
-
-function renderCart() {
-  const totalQuantity = state.cart.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = state.cart.reduce((sum, item) => {
-    const product = PRODUCTS.find((productItem) => productItem.id === item.id);
-    return product ? sum + product.price * item.quantity : sum;
-  }, 0);
-
-  cartCount.textContent = totalQuantity;
-  cartTotal.textContent = formatPrice(totalPrice - promoDiscount(state.cart));
-  let promo = document.querySelector('[data-promo-saving]');
-  if (!promo) { promo = document.createElement('p'); promo.dataset.promoSaving = ''; cartTotal.parentElement.after(promo); }
-  promo.textContent = promoDiscount(state.cart) ? 'Ahorro: ' + formatPrice(promoDiscount(state.cart)) : 'Promo remeras: 2 por $50.000';
-  cartEmpty.classList.toggle("is-visible", state.cart.length === 0);
-
-  cartItems.innerHTML = state.cart
-    .map((item) => {
-      const product = PRODUCTS.find((productItem) => productItem.id === item.id);
-      if (!product) return "";
-
-      return `
-        <article class="cart-item">
-          <img src="${product.image}" alt="${product.name}">
-          <div>
-            <h3>${product.name}</h3>
-            <p>Talle ${item.size} · ${formatPrice(product.price)} c/u</p>
-            <div class="cart-item__bottom">
-              <div class="qty-control" aria-label="Cantidad de ${product.name}">
-                <button type="button" data-cart-dec="${cartKey(item)}" aria-label="Restar cantidad">-</button>
-                <span>${item.quantity}</span>
-                <button type="button" data-cart-inc="${cartKey(item)}" aria-label="Sumar cantidad">+</button>
-              </div>
-              <button class="remove-item" type="button" data-cart-remove="${cartKey(item)}">Eliminar</button>
-            </div>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-
-  cartItems.querySelectorAll("[data-cart-inc]").forEach((button) => {
-    button.addEventListener("click", () => updateCartItem(button.dataset.cartInc, 1));
-  });
-
-  cartItems.querySelectorAll("[data-cart-dec]").forEach((button) => {
-    button.addEventListener("click", () => updateCartItem(button.dataset.cartDec, -1));
-  });
-
-  cartItems.querySelectorAll("[data-cart-remove]").forEach((button) => {
-    button.addEventListener("click", () => removeCartItem(button.dataset.cartRemove));
-  });
-}
-
-function updateCartItem(key, change) {
-  const item = state.cart.find((cartItem) => cartKey(cartItem) === key);
-  if (!item) return;
-
-  item.quantity += change;
-
-  if (item.quantity <= 0) {
-    removeCartItem(key);
-    return;
-  }
-
-  persistCart();
-  renderCart();
-}
-
-function removeCartItem(key) {
-  state.cart = state.cart.filter((item) => cartKey(item) !== key);
-  persistCart();
-  renderCart();
-}
-
-function checkoutCart() {
-  if (state.cart.length === 0) {
-    showToast("Agregá al menos un producto para finalizar.");
-    return;
-  }
-
-  const lines = state.cart.map((item, index) => {
-    const product = PRODUCTS.find((productItem) => productItem.id === item.id);
-    const subtotal = product.price * item.quantity;
-    return `${index + 1}. ${product.name} - Talle: ${item.size} - Cantidad: ${item.quantity} - Subtotal: ${formatPrice(subtotal)}`;
-  });
-
-  const total = state.cart.reduce((sum, item) => {
-    const product = PRODUCTS.find((productItem) => productItem.id === item.id);
-    return sum + product.price * item.quantity;
-  }, 0);
-
-  const message = [
-    "Hola DOHA STORE, quiero finalizar esta compra:",
-    "",
-    `Cliente: ${CUSTOMER_PLACEHOLDER}`,
-    "",
-    "Productos:",
-    ...lines,
-    "",
-    `Descuento promoción: ${formatPrice(promoDiscount(state.cart))}`,
-    `Total: ${formatPrice(total - promoDiscount(state.cart))}`,
-  ].join("\n");
-
-  openWhatsApp(message);
-}
-
-function openCart() {
-  document.body.classList.add("cart-open");
-  cartPanel.setAttribute("aria-hidden", "false");
-}
-
-function closeCart() {
-  document.body.classList.remove("cart-open");
-  cartPanel.setAttribute("aria-hidden", "true");
-}
-
-function openWhatsApp(message) {
-  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
-}
-
-function cartKey(item) {
-  return `${item.id}__${item.size}`;
-}
-
+/* ---------- Carrito: datos ---------- */
 function loadCart() {
   try {
-    const savedCart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY));
-    return Array.isArray(savedCart) ? savedCart : [];
+    const saved = JSON.parse(localStorage.getItem(CART_KEY));
+    return Array.isArray(saved) ? saved.filter((i) => byId(i.id) && i.quantity > 0) : [];
   } catch {
     return [];
   }
 }
-
 function persistCart() {
-  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state.cart));
+  try { localStorage.setItem(CART_KEY, JSON.stringify(state.cart)); } catch { /* sin almacenamiento */ }
 }
 
-function formatPrice(value) {
-  return formatter.format(value);
+function promoUnits() {
+  return state.cart.reduce((n, i) => n + (byId(i.id).promo ? i.quantity : 0), 0);
+}
+function cartDiscount() {
+  return Math.floor(promoUnits() / CONFIG.promo.cantidad) * CONFIG.promo.descuentoPorPar;
+}
+function cartSubtotal() {
+  return state.cart.reduce((sum, i) => sum + byId(i.id).price * i.quantity, 0);
 }
 
-let toastTimeout;
+function addToCart(product, size, quantity) {
+  const found = state.cart.find((i) => i.id === product.id && i.size === size);
+  if (found) found.quantity += quantity;
+  else state.cart.push({ id: product.id, size, quantity });
+  persistCart();
+  renderCart();
+  const badge = $("[data-cart-count]");
+  badge.classList.add("bump");
+  setTimeout(() => badge.classList.remove("bump"), 250);
+}
+
+function changeQty(key, delta) {
+  const item = state.cart.find((i) => cartKey(i) === key);
+  if (!item) return;
+  item.quantity += delta;
+  if (item.quantity <= 0) state.cart = state.cart.filter((i) => cartKey(i) !== key);
+  persistCart();
+  renderCart();
+}
+
+/* ---------- Carrito: pantalla ---------- */
+function renderCart() {
+  const units = state.cart.reduce((n, i) => n + i.quantity, 0);
+  const discount = cartDiscount();
+  $("[data-cart-count]").textContent = units;
+  $("[data-cart-total]").textContent = money(cartSubtotal() - discount);
+  $("[data-cart-empty]").classList.toggle("is-visible", units === 0);
+  $("[data-cart-form]").classList.toggle("is-empty", units === 0);
+
+  const note = $("[data-promo-note]");
+  const promo = CONFIG.promo;
+  if (units === 0) note.textContent = "";
+  else if (discount > 0) note.textContent = `Promo aplicada: ahorrás ${money(discount)}`;
+  else if (promoUnits() % promo.cantidad !== 0) note.textContent = `Sumá 1 remera más y llevate ${promo.cantidad} por ${money(promo.precio)}`;
+  else note.textContent = "";
+
+  $("[data-cart-items]").innerHTML = state.cart
+    .map((item) => {
+      const p = byId(item.id);
+      const key = esc(cartKey(item));
+      return `
+        <article class="cart-item">
+          <img src="${esc(p.image)}" alt="${esc(p.name)}" width="76" height="76">
+          <div>
+            <h3>${esc(p.name)}</h3>
+            <p>Talle ${esc(item.size)} · ${money(p.price)} c/u</p>
+            <div class="cart-item__bottom">
+              <div class="qty-control">
+                <button type="button" data-cart-dec="${key}" aria-label="Restar una unidad de ${esc(p.name)}">−</button>
+                <span>${item.quantity}</span>
+                <button type="button" data-cart-inc="${key}" aria-label="Sumar una unidad de ${esc(p.name)}">+</button>
+              </div>
+              <button class="remove-item" type="button" data-cart-remove="${key}">Eliminar</button>
+            </div>
+          </div>
+        </article>`;
+    })
+    .join("");
+}
+
+function openCart() {
+  document.body.classList.add("cart-open");
+  $("[data-cart-panel]").setAttribute("aria-hidden", "false");
+}
+function closeCart() {
+  document.body.classList.remove("cart-open");
+  $("[data-cart-panel]").setAttribute("aria-hidden", "true");
+}
+
+function checkout(event) {
+  event.preventDefault();
+  if (!state.cart.length) return showToast("Agregá al menos una prenda para finalizar.");
+  const form = event.currentTarget;
+  const nombre = form.nombre.value.trim();
+  if (!nombre) {
+    form.nombre.classList.add("is-invalid");
+    form.nombre.focus();
+    return showToast("Escribí tu nombre para armar el pedido.");
+  }
+  form.nombre.classList.remove("is-invalid");
+
+  const discount = cartDiscount();
+  const lines = state.cart.map((i) => {
+    const p = byId(i.id);
+    return `• ${i.quantity}x ${p.name} (Talle ${i.size}) — ${money(p.price * i.quantity)}`;
+  });
+  const message = [
+    "¡Hola DOHA STORE! Quiero hacer este pedido:",
+    ...lines,
+    ...(discount ? [`Promo ${CONFIG.promo.cantidad} por ${money(CONFIG.promo.precio)}: -${money(discount)}`] : []),
+    `Total: ${money(cartSubtotal() - discount)}`,
+    `Nombre: ${nombre}`,
+    ...(form.localidad.value.trim() ? [`Localidad: ${form.localidad.value.trim()}`] : []),
+    ...(form.notas.value.trim() ? [`Aclaraciones: ${form.notas.value.trim()}`] : []),
+  ].join("\n");
+  openWhatsApp(message);
+}
+
+function openWhatsApp(message) {
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+}
+
+/* ---------- Catálogo ---------- */
+function pick(id) {
+  const p = byId(id);
+  return (state.picks[id] ||= { size: p.sizes.length === 1 ? p.sizes[0] : "", qty: 1 });
+}
+
+function renderFilters() {
+  const names = ["Todos", ...CATEGORIES.map((c) => c.name)];
+  $("[data-filters]").innerHTML = names
+    .map((n) => `<button class="chip${n === state.filter ? " is-active" : ""}" type="button" data-filter="${esc(n)}" aria-pressed="${n === state.filter}">${esc(n)}</button>`)
+    .join("");
+}
+
+function renderProducts() {
+  const list = state.filter === "Todos" ? PRODUCTS : PRODUCTS.filter((p) => p.category === state.filter);
+  grid.innerHTML = list
+    .map((p, idx) => {
+      const sel = pick(p.id);
+      const sizes = p.sizes
+        .map((s) => `<label class="size-opt"><input type="radio" name="size-${p.id}" value="${esc(s)}"${sel.size === s ? " checked" : ""}><span>${esc(s)}</span></label>`)
+        .join("");
+      return `
+        <article class="product-card" style="animation-delay:${idx * 60}ms" data-product="${p.id}">
+          <div class="product-media">
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" width="900" height="1125" loading="lazy">
+            <span class="product-badge">${p.promo ? `${CONFIG.promo.cantidad} por ${money(CONFIG.promo.precio)}` : esc(p.category)}</span>
+          </div>
+          <div class="product-info">
+            <div class="product-title-line"><h3>${esc(p.name)}</h3><span class="price">${money(p.price)}</span></div>
+            <fieldset class="size-row"><legend>Talle</legend>${sizes}</fieldset>
+            <div class="product-actions">
+              <div class="qty" role="group" aria-label="Cantidad">
+                <button type="button" data-qty="-1" aria-label="Restar cantidad">−</button>
+                <output>${sel.qty}</output>
+                <button type="button" data-qty="1" aria-label="Sumar cantidad">+</button>
+              </div>
+              <button class="btn btn-primary" type="button" data-add>Agregar</button>
+              <button class="btn-wa" type="button" data-ask aria-label="Consultar ${esc(p.name)} por WhatsApp">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>
+              </button>
+            </div>
+          </div>
+        </article>`;
+    })
+    .join("");
+}
+
+function onGridClick(event) {
+  const card = event.target.closest("[data-product]");
+  if (!card) return;
+  const p = byId(card.dataset.product);
+  const sel = pick(p.id);
+
+  const qtyBtn = event.target.closest("[data-qty]");
+  if (qtyBtn) {
+    sel.qty = Math.min(20, Math.max(1, sel.qty + Number(qtyBtn.dataset.qty)));
+    $("output", card).textContent = sel.qty;
+    return;
+  }
+  if (event.target.closest("[data-add]")) {
+    if (!sel.size) return needSize(card);
+    addToCart(p, sel.size, sel.qty);
+    showToast(`${p.name} agregada al carrito`);
+    openCart();
+    return;
+  }
+  if (event.target.closest("[data-ask]")) {
+    const talle = sel.size ? ` (talle ${sel.size})` : "";
+    openWhatsApp(`¡Hola DOHA STORE! Quería consultar por la ${p.name}${talle}.`);
+  }
+}
+
+function needSize(card) {
+  const row = $(".size-row", card);
+  row.classList.remove("shake");
+  void row.offsetWidth;
+  row.classList.add("shake");
+  showToast("Elegí un talle primero");
+}
+
+/* ---------- Carrusel ---------- */
+function renderCarousel() {
+  $("[data-carousel]").innerHTML = CATEGORIES.map(
+    (c) => `
+      <a class="cat-card" href="#productos" data-filter-link="${esc(c.name)}" draggable="false" aria-label="Ver ${esc(c.name)}">
+        <img src="${esc(c.image)}" alt="${esc(c.alt)}" width="900" height="713" loading="lazy" draggable="false">
+        <span class="cat-card__cta">Ver ${esc(c.name.toLowerCase())}<i aria-hidden="true">→</i></span>
+      </a>`
+  ).join("");
+}
+
+function setupCarousel() {
+  const track = $("[data-carousel]");
+  const step = () => (track.firstElementChild?.getBoundingClientRect().width || 300) + 18;
+  $("[data-carousel-prev]").addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+  $("[data-carousel-next]").addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+
+  // Arrastrar con el mouse (en el celu ya se desliza con el dedo).
+  let down = false, startX = 0, startLeft = 0, moved = false;
+  track.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse") return;
+    down = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft;
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 5) { moved = true; track.classList.add("is-dragging"); }
+    track.scrollLeft = startLeft - dx;
+  });
+  window.addEventListener("pointerup", () => {
+    if (!down) return;
+    down = false;
+    track.classList.remove("is-dragging");
+  });
+  track.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  track.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") track.scrollBy({ left: step(), behavior: "smooth" });
+    if (e.key === "ArrowLeft") track.scrollBy({ left: -step(), behavior: "smooth" });
+  });
+}
+
+/* ---------- Efectos ---------- */
+function setupTilt() {
+  const stage = $("[data-tilt]");
+  const card = $("[data-tilt-card]");
+  if (!stage || !card || matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
+  stage.addEventListener("pointermove", (e) => {
+    const r = stage.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.classList.add("is-tilting");
+    card.style.setProperty("--ry", `${x * 14}deg`);
+    card.style.setProperty("--rx", `${-y * 12}deg`);
+  });
+  stage.addEventListener("pointerleave", () => {
+    card.classList.remove("is-tilting");
+    card.style.setProperty("--ry", "0deg");
+    card.style.setProperty("--rx", "0deg");
+  });
+}
+
+function setupReveal() {
+  const items = $$(".reveal");
+  if (!("IntersectionObserver" in window)) return items.forEach((el) => el.classList.add("is-in"));
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } }),
+    { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+  );
+  items.forEach((el) => io.observe(el));
+}
+
+function setupActiveNav() {
+  const links = $$(".main-nav a");
+  const targets = links.map((a) => $(a.getAttribute("href"))).filter(Boolean);
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${en.target.id}`));
+    }),
+    { rootMargin: "-45% 0px -50% 0px" }
+  );
+  targets.forEach((t) => io.observe(t));
+}
+
+let toastTimer;
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("is-visible");
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => {
-    toast.classList.remove("is-visible");
-  }, 2400);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2400);
 }
+
+function setFilter(name) {
+  state.filter = name || "Todos";
+  renderFilters();
+  renderProducts();
+}
+
+/* ---------- Inicio ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  renderCarousel();
+  renderFilters();
+  renderProducts();
+  renderCart();
+  setupCarousel();
+  setupTilt();
+  setupReveal();
+  setupActiveNav();
+  $("[data-year]").textContent = new Date().getFullYear();
+
+  const header = $("[data-header]");
+  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 12);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // Delegación de eventos
+  grid.addEventListener("click", onGridClick);
+  grid.addEventListener("change", (e) => {
+    if (e.target.matches('input[type="radio"]')) pick(e.target.closest("[data-product]").dataset.product).size = e.target.value;
+  });
+  $("[data-filters]").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-filter]");
+    if (b) setFilter(b.dataset.filter);
+  });
+  $("[data-carousel]").addEventListener("click", (e) => {
+    const l = e.target.closest("[data-filter-link]");
+    if (l) setFilter(l.dataset.filterLink);
+  });
+
+  $$("[data-cart-open]").forEach((b) => b.addEventListener("click", openCart));
+  $("[data-cart-close]").addEventListener("click", closeCart);
+  $("[data-cart-overlay]").addEventListener("click", closeCart);
+  $("[data-cart-clear]").addEventListener("click", () => { state.cart = []; persistCart(); renderCart(); showToast("Carrito vaciado"); });
+  $("[data-cart-items]").addEventListener("click", (e) => {
+    const inc = e.target.closest("[data-cart-inc]"), dec = e.target.closest("[data-cart-dec]"), rm = e.target.closest("[data-cart-remove]");
+    if (inc) changeQty(inc.dataset.cartInc, 1);
+    if (dec) changeQty(dec.dataset.cartDec, -1);
+    if (rm) { const i = state.cart.find((x) => cartKey(x) === rm.dataset.cartRemove); if (i) changeQty(cartKey(i), -i.quantity); }
+  });
+  $("[data-cart-form]").addEventListener("submit", checkout);
+
+  $$("[data-whatsapp-general]").forEach((a) =>
+    a.addEventListener("click", (e) => { e.preventDefault(); openWhatsApp(CONFIG.mensajeConsulta); })
+  );
+
+  const nav = $("[data-nav]"), toggle = $("[data-nav-toggle]");
+  const closeNav = () => { document.body.classList.remove("nav-open"); toggle.setAttribute("aria-expanded", "false"); };
+  toggle.addEventListener("click", () => toggle.setAttribute("aria-expanded", String(document.body.classList.toggle("nav-open"))));
+  $$("a", nav).forEach((a) => a.addEventListener("click", closeNav));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeCart(); closeNav(); } });
+});
