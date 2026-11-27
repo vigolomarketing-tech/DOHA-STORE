@@ -5,7 +5,8 @@ Tienda web de streetwear argentino. HTML + CSS + JavaScript, sin build: se abre 
 ## Dónde se edita todo
 - `data.js`: WhatsApp, promo, categorías, productos, precios, talles y fotos.
 - Fotos: `assets/imagenes-productos/` (nombres sin tildes ni espacios, de preferencia `.webp`).
-- `PENDIENTE`: reemplazar las imágenes de camisa y short por fotos reales y confirmar el WhatsApp de ventas.
+- Productos con `price: null` se muestran como "Consultar" y se piden por WhatsApp (sin carrito).
+- `PENDIENTE`: precios de manga larga, tops crop y pantalones; foto real del piluso; confirmar el WhatsApp de ventas.
 
 ## Funciones
 Catálogo con filtros, carrusel de categorías, carrito con promo automática (2 remeras por $ 50.000) y pedido por WhatsApp con nombre y localidad.

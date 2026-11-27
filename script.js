@@ -17,7 +17,7 @@ const toast = $("[data-toast]");
 function loadCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(CART_KEY));
-    return Array.isArray(saved) ? saved.filter((i) => byId(i.id) && i.quantity > 0) : [];
+    return Array.isArray(saved) ? saved.filter((i) => byId(i.id)?.price && i.quantity > 0) : [];
   } catch {
     return [];
   }
@@ -156,29 +156,30 @@ function renderProducts() {
   grid.innerHTML = list
     .map((p, idx) => {
       const sel = pick(p.id);
+      const ask = p.price === null;
       const sizes = p.sizes
         .map((s) => `<label class="size-opt"><input type="radio" name="size-${p.id}" value="${esc(s)}"${sel.size === s ? " checked" : ""}><span>${esc(s)}</span></label>`)
         .join("");
+      const waIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>';
+      const actions = ask
+        ? `<button class="btn btn-primary btn-block" type="button" data-ask>Consultar precio</button>`
+        : `<div class="qty" role="group" aria-label="Cantidad">
+             <button type="button" data-qty="-1" aria-label="Restar cantidad">−</button>
+             <output>${sel.qty}</output>
+             <button type="button" data-qty="1" aria-label="Sumar cantidad">+</button>
+           </div>
+           <button class="btn btn-primary" type="button" data-add>Agregar</button>
+           <button class="btn-wa" type="button" data-ask aria-label="Consultar ${esc(p.name)} por WhatsApp">${waIcon}</button>`;
       return `
-        <article class="product-card" style="animation-delay:${idx * 60}ms" data-product="${p.id}">
+        <article class="product-card" style="animation-delay:${Math.min(idx, 8) * 60}ms" data-product="${p.id}">
           <div class="product-media">
-            <img src="${esc(p.image)}" alt="${esc(p.name)}" width="900" height="1125" loading="lazy">
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" width="800" height="800" loading="lazy">
             <span class="product-badge">${p.promo ? `${CONFIG.promo.cantidad} por ${money(CONFIG.promo.precio)}` : esc(p.category)}</span>
           </div>
           <div class="product-info">
-            <div class="product-title-line"><h3>${esc(p.name)}</h3><span class="price">${money(p.price)}</span></div>
+            <div class="product-title-line"><h3>${esc(p.name)}</h3><span class="price">${ask ? "Consultar" : money(p.price)}</span></div>
             <fieldset class="size-row"><legend>Talle</legend>${sizes}</fieldset>
-            <div class="product-actions">
-              <div class="qty" role="group" aria-label="Cantidad">
-                <button type="button" data-qty="-1" aria-label="Restar cantidad">−</button>
-                <output>${sel.qty}</output>
-                <button type="button" data-qty="1" aria-label="Sumar cantidad">+</button>
-              </div>
-              <button class="btn btn-primary" type="button" data-add>Agregar</button>
-              <button class="btn-wa" type="button" data-ask aria-label="Consultar ${esc(p.name)} por WhatsApp">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>
-              </button>
-            </div>
+            <div class="product-actions">${actions}</div>
           </div>
         </article>`;
     })
@@ -206,7 +207,8 @@ function onGridClick(event) {
   }
   if (event.target.closest("[data-ask]")) {
     const talle = sel.size ? ` (talle ${sel.size})` : "";
-    openWhatsApp(`¡Hola DOHA STORE! Quería consultar por la ${p.name}${talle}.`);
+    const precio = p.price === null ? " Quería saber el precio y la disponibilidad." : "";
+    openWhatsApp(`¡Hola DOHA STORE! Quería consultar por: ${p.name}${talle}.${precio}`);
   }
 }
 
@@ -223,7 +225,7 @@ function renderCarousel() {
   $("[data-carousel]").innerHTML = CATEGORIES.map(
     (c) => `
       <a class="cat-card" href="#productos" data-filter-link="${esc(c.name)}" draggable="false" aria-label="Ver ${esc(c.name)}">
-        <img src="${esc(c.image)}" alt="${esc(c.alt)}" width="900" height="713" loading="lazy" draggable="false">
+        <img src="${esc(c.image)}" alt="${esc(c.alt)}" width="800" height="800" loading="lazy" draggable="false">
         <span class="cat-card__cta">Ver ${esc(c.name.toLowerCase())}<i aria-hidden="true">→</i></span>
       </a>`
   ).join("");
