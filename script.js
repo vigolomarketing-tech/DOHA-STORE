@@ -187,6 +187,7 @@ function renderProducts() {
         .map((s) => `<label class="size-opt"><input type="radio" name="size-${p.id}" value="${esc(s)}"${sel.size === s ? " checked" : ""}><span>${esc(s)}</span></label>`)
         .join("");
       const waIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>';
+      const sourceLabel = p.imageSource === "retouched" ? "Foto retocada con IA" : p.imageSource === "referential" ? "Imagen referencial con IA" : p.imageSource === "campaign" ? "Imagen de campaña" : "";
       const actions = ask
         ? `<button class="btn btn-primary btn-block" type="button" data-ask>Consultar precio</button>`
         : `<div class="qty" role="group" aria-label="Cantidad">
@@ -198,15 +199,16 @@ function renderProducts() {
            <button class="btn-wa" type="button" data-ask aria-label="Consultar ${esc(p.name)} por WhatsApp">${waIcon}</button>`;
       return `
         <article class="product-card" style="animation-delay:${Math.min(idx, 8) * 60}ms" data-product="${p.id}">
-          <div class="product-media${p.gallery ? " product-media--real" : ""}${p.category === "Pantalones" ? " product-media--pants" : ""}">
+          <div class="product-media${!p.imageSource ? " product-media--real" : " product-media--garment"}${p.category === "Pantalones" ? " product-media--pants" : ""}">
             <button class="product-photo" type="button" data-photo-open aria-label="Ver fotos de ${esc(p.name)}">
               <img src="${esc(p.image)}" alt="${esc(p.name)}" width="800" height="800" loading="lazy" decoding="async">
-              <span class="photo-caption">${p.gallery ? `Ver ${p.gallery.length} fotos` : "Ampliar foto"} <span aria-hidden="true">↗</span></span>
+              <span class="photo-caption">${p.gallery && p.gallery.length > 1 ? `Ver ${p.gallery.length} fotos` : "Ampliar foto"} <span aria-hidden="true">↗</span></span>
             </button>
             <span class="product-badge">${p.promo ? `${CONFIG.promo.cantidad} por ${money(CONFIG.promo.precio)}` : esc(p.category)}</span>
           </div>
           <div class="product-info">
             <div class="product-title-line"><h3>${esc(p.name)}</h3><span class="price">${ask ? "Consultar" : money(p.price)}</span></div>
+            ${sourceLabel ? `<p class="product-photo-source">${sourceLabel}</p>` : ""}
             <fieldset class="size-row"><legend>Talle</legend>${sizes}</fieldset>
             <div class="product-actions">${actions}</div>
           </div>
@@ -259,7 +261,8 @@ function syncPhotos() {
   const list = currentPhotos();
   const index = state.photoIndex;
   $("[data-photo-title]").textContent = p.name;
-  $("[data-photo-count]").textContent = `Foto ${index + 1} de ${list.length}`;
+  const source = p.imageSource === "retouched" ? "Foto retocada con IA" : p.imageSource === "referential" ? "Imagen referencial con IA" : p.imageSource === "campaign" ? "Imagen de campaña" : "Foto real";
+  $("[data-photo-count]").textContent = [p.galleryLabels?.[index], source, `Foto ${index + 1} de ${list.length}`].filter(Boolean).join(" · ");
   const image = $("[data-photo-image]");
   image.src = list[index];
   image.alt = `${p.name}, foto ${index + 1}`;

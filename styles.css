@@ -742,3 +742,7 @@ body.photo-open { overflow: hidden; }
 
 /* La portada de pantalones mantiene visible el largo de la prenda. */
 .product-media--pants .product-photo img { object-position: center 62%; }
+
+/* Prendas aisladas: conservar la silueta completa y distinguir la fuente. */
+.product-media--garment .product-photo img { object-fit: contain; background: #efeeeb; }
+.product-photo-source { font-size: .72rem; color: #6d6859; margin: -7px 0 0; }

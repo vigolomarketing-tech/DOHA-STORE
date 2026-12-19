@@ -18,3 +18,8 @@ Catálogo con filtros, carrusel de categorías, carrito con promo automática (2
 
 ## Dominio propio
 Cuando esté comprado, configurar el dominio personalizado en GitHub Pages (Settings → Pages) y los registros DNS según la guía oficial de GitHub. Actualizar canonical/URL y OG URL en `index.html`, comprobar HTTPS y confirmar el WhatsApp de ventas y la disponibilidad de las prendas antes de lanzar. No incluye pago online integrado: el pedido se cierra por WhatsApp.
+
+### Imágenes de catálogo
+- Sesión de fotos real: `assets/imagenes-productos/real/` (prioritaria).
+- Prendas aisladas: `assets/imagenes-productos/prendas/`, con retoque IA de fotos de producto originales o vista referencial recortada de diseños anteriores. Las fichas indican la fuente.
+- Se mantuvieron precios, categorías, talles de consulta y promo.
