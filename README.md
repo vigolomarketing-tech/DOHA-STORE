@@ -6,7 +6,15 @@ Tienda web de streetwear argentino. HTML + CSS + JavaScript, sin build: se abre 
 - `data.js`: WhatsApp, promo, categorías, productos, precios, talles y fotos.
 - Fotos: `assets/imagenes-productos/` (nombres sin tildes ni espacios, de preferencia `.webp`).
 - Productos con `price: null` se muestran como "Consultar" y se piden por WhatsApp (sin carrito).
-- `PENDIENTE`: precios de manga larga, tops crop y pantalones; confirmar el WhatsApp de ventas.
+- `PENDIENTE`: precios de tops crop y pantalones; confirmar el WhatsApp de ventas.
 
 ## Funciones
-Catálogo con filtros, carrusel de categorías, carrito con promo automática (2 remeras por $ 50.000) y pedido por WhatsApp con nombre y localidad.
+Catálogo con filtros, carrusel de categorías, carrito con promo automática (2 remeras por $ 40.000) y pedido por WhatsApp con nombre y localidad.
+
+## Catálogo y promoción
+- Todas las remeras: $25.000 ARS. Cada par de remeras, incluso si son modelos o talles diferentes, cuesta $40.000.
+- Las demás categorías conservan sus propios precios o consulta. Los talles y stock se confirman por WhatsApp.
+- Las fotos reales seleccionadas están optimizadas en WebP, sin metadatos EXIF, en `assets/imagenes-productos/real/`; sus galerías se declaran en `data.js`. La campaña usa fotos distintas en `assets/campana/`.
+
+## Dominio propio
+Cuando esté comprado, configurar el dominio personalizado en GitHub Pages (Settings → Pages) y los registros DNS según la guía oficial de GitHub. Actualizar canonical/URL y OG URL en `index.html`, comprobar HTTPS y confirmar el WhatsApp de ventas y la disponibilidad de las prendas antes de lanzar. No incluye pago online integrado: el pedido se cierra por WhatsApp.

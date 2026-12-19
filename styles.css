@@ -655,3 +655,87 @@ body.cart-open .cart-panel { transform: none; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Session photos, offer and catalog controls */
+.hero {
+  min-height: min(760px, 100svh);
+  grid-template-columns: 1fr 1fr;
+}
+.hero h1 { font-size: clamp(2.6rem, 5vw, 4.9rem); }
+.hero h1 em { display: block; color: #fff; background: none; margin-top: .18em; }
+.hero-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--ink); }
+.hero-photos img { width: 100%; height: 100%; aspect-ratio: 3 / 5; object-fit: cover; object-position: center 48%; }
+.hero-card { border-radius: 24px; }
+.hero-stage { padding: 0; }
+.hero-copy .lead { max-width: 39ch; }
+.catalog-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.catalog-search { display: grid; gap: 6px; flex: 1 1 280px; max-width: 520px; }
+.catalog-search span { font-size: .85rem; font-weight: 600; color: #42424a; }
+.catalog-search input { width: 100%; min-height: 48px; border-radius: 14px; padding: 0 16px; border: 1px solid var(--line-dark); color: var(--ink); background: white; }
+.catalog-search input:focus-visible { outline-color: var(--ink); }
+.catalog-count { color: #55545b; font-size: .9rem; }
+.catalog-promo { border-radius: 16px; background: var(--ink); color: white; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding: 15px 20px; margin-bottom: 20px; }
+.catalog-promo strong { font-family: var(--font-head); font-size: 1.25rem; }
+.catalog-promo span { color: var(--silver); font-size: .88rem; }
+.catalog-empty { grid-column: 1/-1; padding: 32px 16px; text-align: center; color: #55545b; border: 1px solid var(--line-dark); border-radius: 16px; }
+.product-media { aspect-ratio: 1/1; background: var(--ink); }
+.product-photo { position: relative; border: 0; display: block; padding: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; }
+.product-photo img { object-fit: contain; }
+.product-media--real .product-photo img { object-fit: cover; object-position: center 43%; }
+.product-badge { pointer-events: none; }
+.photo-caption { position: absolute; bottom: 10px; right: 10px; display: inline-flex; align-items: center; gap: 7px; border-radius: 20px; background: rgba(7,7,10,.88); color: #fff; padding: 7px 11px; font-size: .78rem; font-weight: 600; }
+.product-info { flex: 1; }
+.product-title-line { align-items: flex-start; }
+.product-title-line h3 { line-height: 1.24; }
+.product-actions { align-self: end; }
+.cart-breakdown { display: grid; gap: 4px; font-size: .87rem; color: var(--silver); }
+.cart-breakdown[hidden] { display: none; }
+.cart-breakdown > div { display: flex; justify-content: space-between; gap: 8px; }
+.discount-row strong { color: #a7e5b6; }
+.checkout-note { color: var(--muted); font-size: .76rem; }
+.cart-footer.is-empty .checkout-note { display: none; }
+.cart-panel, .cart-body { min-height: 0; }
+body.photo-open { overflow: hidden; }
+.photo-viewer { width: min(92vw, 780px); max-height: 92dvh; border: 1px solid var(--line); background: var(--ink-2); color: #fff; border-radius: 20px; padding: 14px; overflow: auto; box-shadow: 0 20px 100px #0009; }
+.photo-viewer::backdrop { background: #000d; }
+.photo-viewer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 5px 14px; }
+.photo-viewer-head h2 { font-size: 1.1rem; }
+.photo-viewer-head p { color: var(--muted); font-size: .8rem; margin-top: 4px; }
+.photo-viewer-head .icon-button { font-size: 1.6rem; flex: none; }
+.photo-stage { position: relative; background: #07070a; border-radius: 12px; overflow: hidden; }
+.photo-stage img { width: 100%; height: min(68dvh, 610px); object-fit: contain; }
+.photo-nav { position: absolute; background: #141414dc; color: #fff; border: 1px solid #fff5; width: 42px; height: 42px; border-radius: 50%; top: 50%; transform: translateY(-50%); font-size: 1.7rem; line-height: 1; }
+.photo-prev { left: 8px; } .photo-next { right: 8px; }
+.photo-thumbs { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.photo-thumbs button { border: 2px solid transparent; border-radius: 8px; background: var(--ink); padding: 3px; }
+.photo-thumbs button[aria-pressed="true"] { border-color: white; }
+.photo-thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 4px; }
+.story-visual img { aspect-ratio: 4 / 3; object-fit: cover; }
+.community-card { position: relative; overflow: hidden; isolation: isolate; }
+.community-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #f3efe7 0%, #f3efe7e6 48%, #f3efe7b5 100%), var(--community-photo) center 45% / cover; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 106px; padding-bottom: 54px; min-height: auto; }
+  .hero-stage { order: 0; max-width: 520px; width: 100%; margin: auto; }
+  .hero-photos img { aspect-ratio: 4/5; }
+  .hero h1 { font-size: clamp(2.6rem, 8vw, 4rem); }
+  .hero .hero-actions { margin-top: 22px; }
+  .hero-pills { margin-top: 18px; }
+}
+@media (max-width: 560px) {
+  .hero { padding-top: 96px; }
+  .hero .lead { margin-top: 15px; }
+  .hero-pills { display: none; }
+  .hero .hero-actions { gap: 8px; }
+  .hero .hero-actions .btn { width: auto; flex: 1; padding-inline: 14px; min-height: 48px; font-size: .88rem; }
+  .hero-photos img { aspect-ratio: 1/1.1; object-position: center 38%; }
+  .catalog-tools { gap: 6px; }
+  .catalog-promo { padding: 12px 14px; }
+  .catalog-promo strong { font-size: 1.07rem; }
+  .catalog-promo span { font-size: .8rem; }
+  .product-photo img { aspect-ratio: 1 / 1; }
+  .cart-panel { max-height: 95dvh; }
+  .cart-footer { gap: 8px; padding: 12px 18px; overflow-y: auto; }
+  .cart-head, .cart-body { padding-inline: 18px; }
+  .photo-viewer { max-width: 96vw; width: 96vw; padding: 9px; }
+  .photo-stage img { height: 61dvh; }
+}

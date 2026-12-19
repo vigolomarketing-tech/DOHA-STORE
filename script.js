@@ -8,7 +8,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const byId = (id) => PRODUCTS.find((p) => p.id === id);
 const cartKey = (i) => `${i.id}__${i.size}`;
 
-const state = { cart: loadCart(), filter: "Todos", picks: {} };
+const state = { cart: loadCart(), filter: "Todos", query: "", picks: {}, photoProduct: null, photoIndex: 0 };
 
 const grid = $("[data-product-grid]");
 const toast = $("[data-toast]");
@@ -17,7 +17,7 @@ const toast = $("[data-toast]");
 function loadCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(CART_KEY));
-    return Array.isArray(saved) ? saved.filter((i) => byId(i.id)?.price && i.quantity > 0) : [];
+    return Array.isArray(saved) ? saved.filter((i) => i && byId(i.id)?.price && byId(i.id).sizes.includes(i.size) && Number.isSafeInteger(i.quantity) && i.quantity > 0) : [];
   } catch {
     return [];
   }
@@ -61,14 +61,18 @@ function renderCart() {
   const units = state.cart.reduce((n, i) => n + i.quantity, 0);
   const discount = cartDiscount();
   $("[data-cart-count]").textContent = units;
-  $("[data-cart-total]").textContent = money(cartSubtotal() - discount);
+  const subtotal = cartSubtotal();
+  $("[data-cart-total]").textContent = money(subtotal - discount);
+  $("[data-cart-subtotal]").textContent = money(subtotal);
+  $("[data-cart-discount]").textContent = "−" + money(discount);
+  $("[data-cart-breakdown]").hidden = discount === 0;
   $("[data-cart-empty]").classList.toggle("is-visible", units === 0);
   $("[data-cart-form]").classList.toggle("is-empty", units === 0);
 
   const note = $("[data-promo-note]");
   const promo = CONFIG.promo;
   if (units === 0) note.textContent = "";
-  else if (discount > 0) note.textContent = `Promo aplicada: ahorrás ${money(discount)}`;
+  else if (discount > 0) note.textContent = `Promo aplicada: ahorrás ${money(discount)}${promoUnits() % promo.cantidad ? ". Sumá una más y completá otro par." : ""}`;
   else if (promoUnits() % promo.cantidad !== 0) note.textContent = `Sumá 1 remera más y llevate ${promo.cantidad} por ${money(promo.precio)}`;
   else note.textContent = "";
 
@@ -126,7 +130,8 @@ function checkout(event) {
     "¡Hola DOHA STORE! Quiero hacer este pedido:",
     ...lines,
     ...(discount ? [`Promo ${CONFIG.promo.cantidad} por ${money(CONFIG.promo.precio)}: -${money(discount)}`] : []),
-    `Total: ${money(cartSubtotal() - discount)}`,
+    `Total de prendas: ${money(cartSubtotal() - discount)}`,
+    "A confirmar disponibilidad y envío.",
     `Nombre: ${nombre}`,
     ...(form.localidad.value.trim() ? [`Localidad: ${form.localidad.value.trim()}`] : []),
     ...(form.notas.value.trim() ? [`Aclaraciones: ${form.notas.value.trim()}`] : []),
@@ -151,8 +156,19 @@ function renderFilters() {
     .join("");
 }
 
+const normalize = (value) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function renderProducts() {
-  const list = state.filter === "Todos" ? PRODUCTS : PRODUCTS.filter((p) => p.category === state.filter);
+  const words = normalize(state.query.trim()).split(/\s+/).filter(Boolean);
+  const list = PRODUCTS.filter(p => {
+    const matchesCategory = state.filter === "Todos" || p.category === state.filter || (state.filter === "Remeras" && p.promo);
+    const haystack = normalize(p.name + " " + p.category);
+    return matchesCategory && words.every(w => haystack.includes(w));
+  });
+  $("[data-product-count]").textContent = `${list.length} ${list.length === 1 ? "prenda" : "prendas"}`;
+  if (!list.length) {
+    grid.innerHTML = '<p class="catalog-empty">No encontramos prendas para esa búsqueda. Probá con otro nombre o elegí otra categoría.</p>';
+    return;
+  }
   grid.innerHTML = list
     .map((p, idx) => {
       const sel = pick(p.id);
@@ -172,8 +188,11 @@ function renderProducts() {
            <button class="btn-wa" type="button" data-ask aria-label="Consultar ${esc(p.name)} por WhatsApp">${waIcon}</button>`;
       return `
         <article class="product-card" style="animation-delay:${Math.min(idx, 8) * 60}ms" data-product="${p.id}">
-          <div class="product-media">
-            <img src="${esc(p.image)}" alt="${esc(p.name)}" width="800" height="800" loading="lazy">
+          <div class="product-media${p.gallery ? " product-media--real" : ""}">
+            <button class="product-photo" type="button" data-photo-open aria-label="Ver fotos de ${esc(p.name)}">
+              <img src="${esc(p.image)}" alt="${esc(p.name)}" width="800" height="800" loading="lazy" decoding="async">
+              <span class="photo-caption">${p.gallery ? `Ver ${p.gallery.length} fotos` : "Ampliar foto"} <span aria-hidden="true">↗</span></span>
+            </button>
             <span class="product-badge">${p.promo ? `${CONFIG.promo.cantidad} por ${money(CONFIG.promo.precio)}` : esc(p.category)}</span>
           </div>
           <div class="product-info">
@@ -192,6 +211,7 @@ function onGridClick(event) {
   const p = byId(card.dataset.product);
   const sel = pick(p.id);
 
+  if (event.target.closest("[data-photo-open]")) return openPhotos(p);
   const qtyBtn = event.target.closest("[data-qty]");
   if (qtyBtn) {
     sel.qty = Math.min(20, Math.max(1, sel.qty + Number(qtyBtn.dataset.qty)));
@@ -218,6 +238,51 @@ function needSize(card) {
   void row.offsetWidth;
   row.classList.add("shake");
   showToast("Elegí un talle primero");
+}
+
+/* ---------- Galería de producto ---------- */
+const viewer = $("[data-photo-viewer]");
+function currentPhotos() { return state.photoProduct.gallery || [state.photoProduct.image]; }
+function syncPhotos() {
+  if (!state.photoProduct) return;
+  const p = state.photoProduct;
+  const list = currentPhotos();
+  const index = state.photoIndex;
+  $("[data-photo-title]").textContent = p.name;
+  $("[data-photo-count]").textContent = `Foto ${index + 1} de ${list.length}`;
+  const image = $("[data-photo-image]");
+  image.src = list[index];
+  image.alt = `${p.name}, foto ${index + 1}`;
+  $("[data-photo-prev]").hidden = $("[data-photo-next]").hidden = list.length < 2;
+  $("[data-photo-thumbs]").innerHTML = list.length > 1 ? list.map((src, i) =>
+    `<button type="button" data-photo-index="${i}" aria-label="Ver foto ${i + 1}" aria-pressed="${i === index}"><img src="${esc(src)}" alt="" width="64" height="64"></button>`).join("") : "";
+}
+function openPhotos(p) {
+  state.photoProduct = p;
+  state.photoIndex = 0;
+  syncPhotos();
+  viewer.showModal();
+  document.body.classList.add("photo-open");
+}
+function stepPhoto(delta) {
+  if (!viewer.open || !state.photoProduct) return;
+  const count = currentPhotos().length;
+  state.photoIndex = (state.photoIndex + delta + count) % count;
+  syncPhotos();
+}
+function setupPhotos() {
+  $("[data-photo-close]").addEventListener("click", () => viewer.close());
+  $("[data-photo-prev]").addEventListener("click", () => stepPhoto(-1));
+  $("[data-photo-next]").addEventListener("click", () => stepPhoto(1));
+  $("[data-photo-thumbs]").addEventListener("click", event => {
+    const target = event.target.closest("[data-photo-index]");
+    if (target) { state.photoIndex = Number(target.dataset.photoIndex); syncPhotos(); }
+  });
+  viewer.addEventListener("close", () => { document.body.classList.remove("photo-open"); state.photoProduct = null; });
+  viewer.addEventListener("click", event => { if (event.target === viewer) viewer.close(); });
+  viewer.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); stepPhoto(e.key === "ArrowLeft" ? -1 : 1); }
+  });
 }
 
 /* ---------- Carrusel ---------- */
@@ -326,6 +391,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderProducts();
   renderCart();
   setupCarousel();
+  setupPhotos();
   setupTilt();
   setupReveal();
   setupActiveNav();
@@ -345,10 +411,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const b = e.target.closest("[data-filter]");
     if (b) setFilter(b.dataset.filter);
   });
-  $("[data-carousel]").addEventListener("click", (e) => {
-    const l = e.target.closest("[data-filter-link]");
-    if (l) setFilter(l.dataset.filterLink);
-  });
+  $("[data-search]").addEventListener("input", e => { state.query = e.target.value; renderProducts(); });
+  $$("[data-filter-link]").forEach(l => l.addEventListener("click", () => {
+    state.query = "";
+    $("[data-search]").value = "";
+    setFilter(l.dataset.filterLink);
+  }));
 
   $$("[data-cart-open]").forEach((b) => b.addEventListener("click", openCart));
   $("[data-cart-close]").addEventListener("click", closeCart);
