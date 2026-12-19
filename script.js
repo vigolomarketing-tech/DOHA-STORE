@@ -187,7 +187,7 @@ function renderProducts() {
         .map((s) => `<label class="size-opt"><input type="radio" name="size-${p.id}" value="${esc(s)}"${sel.size === s ? " checked" : ""}><span>${esc(s)}</span></label>`)
         .join("");
       const waIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>';
-      const sourceLabel = p.imageSource === "retouched" ? "Foto retocada con IA" : p.imageSource === "referential" ? "Imagen referencial con IA" : p.imageSource === "campaign" ? "Imagen de campaña" : "";
+      const sourceLabel = photoSourceLabel(p.gallerySources?.[0] || p.imageSource, false);
       const actions = ask
         ? `<button class="btn btn-primary btn-block" type="button" data-ask>Consultar precio</button>`
         : `<div class="qty" role="group" aria-label="Cantidad">
@@ -255,20 +255,33 @@ function needSize(card) {
 /* ---------- Galería de producto ---------- */
 const viewer = $("[data-photo-viewer]");
 function currentPhotos() { return state.photoProduct.gallery || [state.photoProduct.image]; }
+function photoSourceLabel(source, realFallback = true) {
+  return source === "retouched" ? "Foto retocada con IA" : source === "referential" ? "Imagen referencial con IA" : source === "campaign" ? "Imagen de campaña" : realFallback ? "Foto real" : "";
+}
+function viewLabel(p, index, src) {
+  if (p.galleryLabels?.[index]) return p.galleryLabels[index];
+  if (src.includes("-frente.")) return "Frente";
+  if (src.includes("-espalda.")) return "Espalda";
+  if (src.includes("-lateral.")) return "Lateral";
+  if (src.includes("-detalle.")) return "Detalle";
+  if (src.includes("-percha.")) return "En percha";
+  return "Vista de la prenda";
+}
 function syncPhotos() {
   if (!state.photoProduct) return;
   const p = state.photoProduct;
   const list = currentPhotos();
   const index = state.photoIndex;
   $("[data-photo-title]").textContent = p.name;
-  const source = p.imageSource === "retouched" ? "Foto retocada con IA" : p.imageSource === "referential" ? "Imagen referencial con IA" : p.imageSource === "campaign" ? "Imagen de campaña" : "Foto real";
-  $("[data-photo-count]").textContent = [p.galleryLabels?.[index], source, `Foto ${index + 1} de ${list.length}`].filter(Boolean).join(" · ");
+  const source = photoSourceLabel(p.gallerySources?.[index] || p.imageSource);
+  const view = viewLabel(p, index, list[index]);
+  $("[data-photo-count]").textContent = [view, source, `Foto ${index + 1} de ${list.length}`].join(" · ");
   const image = $("[data-photo-image]");
   image.src = list[index];
-  image.alt = `${p.name}, foto ${index + 1}`;
+  image.alt = `${p.name} · ${view}`;
   $("[data-photo-prev]").hidden = $("[data-photo-next]").hidden = list.length < 2;
   $("[data-photo-thumbs]").innerHTML = list.length > 1 ? list.map((src, i) =>
-    `<button type="button" data-photo-index="${i}" aria-label="Ver foto ${i + 1}" aria-pressed="${i === index}"><img src="${esc(src)}" alt="" width="64" height="64"></button>`).join("") : "";
+    `<button type="button" data-photo-index="${i}" aria-label="Ver ${esc(viewLabel(p, i, src))}" aria-pressed="${i === index}"><img src="${esc(src)}" alt="" width="64" height="64"><span>${esc(viewLabel(p, i, src))}</span></button>`).join("") : "";
 }
 function openPhotos(p) {
   state.photoProduct = p;

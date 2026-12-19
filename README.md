@@ -23,3 +23,6 @@ Cuando esté comprado, configurar el dominio personalizado en GitHub Pages (Sett
 - Sesión de fotos real: `assets/imagenes-productos/real/` (prioritaria).
 - Prendas aisladas: `assets/imagenes-productos/prendas/`, con retoque IA de fotos de producto originales o vista referencial recortada de diseños anteriores. Las fichas indican la fuente.
 - Se mantuvieron precios, categorías, talles de consulta y promo.
+
+- La portada editorial prioriza la colección y la identidad de la marca; la promoción aparece en el catálogo y se aplica en el carrito.
+- Las remeras Palmeras, Celeste, Verde Oliva, Bordó y Box Azul muestran primero su frente y después su espalda. Los frentes se retocaron desde las fotos originales; en la Blanca Palmeras se reconstruyó la vista desplegada desde la referencia de la prenda doblada, marcada como referencial.
