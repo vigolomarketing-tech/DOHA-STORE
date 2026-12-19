@@ -17,7 +17,17 @@ const toast = $("[data-toast]");
 function loadCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(CART_KEY));
-    return Array.isArray(saved) ? saved.filter((i) => i && byId(i.id)?.price && byId(i.id).sizes.includes(i.size) && Number.isSafeInteger(i.quantity) && i.quantity > 0) : [];
+    if (!Array.isArray(saved)) return [];
+    // Conservar carritos anteriores al unir dos fichas del mismo diseño.
+    const items = saved.map(i => i?.id === "remera-blanca-lampara" ? {...i, id: "remera-blanca-box"} : i)
+      .filter(i => i && byId(i.id)?.price && byId(i.id).sizes.includes(i.size) && Number.isSafeInteger(i.quantity) && i.quantity > 0);
+    const merged = new Map();
+    for (const item of items) {
+      const key = cartKey(item);
+      const previous = merged.get(key);
+      merged.set(key, {...item, quantity: item.quantity + (previous?.quantity || 0)});
+    }
+    return [...merged.values()];
   } catch {
     return [];
   }
@@ -160,8 +170,8 @@ const normalize = (value) => value.toLowerCase().normalize("NFD").replace(/[\u03
 function renderProducts() {
   const words = normalize(state.query.trim()).split(/\s+/).filter(Boolean);
   const list = PRODUCTS.filter(p => {
-    const matchesCategory = state.filter === "Todos" || p.category === state.filter || (state.filter === "Remeras" && p.promo);
-    const haystack = normalize(p.name + " " + p.category);
+    const matchesCategory = state.filter === "Todos" || p.category === state.filter || p.alsoCategories?.includes(state.filter) || (state.filter === "Remeras" && p.promo);
+    const haystack = normalize([p.name, p.category, ...(p.alsoCategories || [])].join(" "));
     return matchesCategory && words.every(w => haystack.includes(w));
   });
   $("[data-product-count]").textContent = `${list.length} ${list.length === 1 ? "prenda" : "prendas"}`;
@@ -188,7 +198,7 @@ function renderProducts() {
            <button class="btn-wa" type="button" data-ask aria-label="Consultar ${esc(p.name)} por WhatsApp">${waIcon}</button>`;
       return `
         <article class="product-card" style="animation-delay:${Math.min(idx, 8) * 60}ms" data-product="${p.id}">
-          <div class="product-media${p.gallery ? " product-media--real" : ""}">
+          <div class="product-media${p.gallery ? " product-media--real" : ""}${p.category === "Pantalones" ? " product-media--pants" : ""}">
             <button class="product-photo" type="button" data-photo-open aria-label="Ver fotos de ${esc(p.name)}">
               <img src="${esc(p.image)}" alt="${esc(p.name)}" width="800" height="800" loading="lazy" decoding="async">
               <span class="photo-caption">${p.gallery ? `Ver ${p.gallery.length} fotos` : "Ampliar foto"} <span aria-hidden="true">↗</span></span>

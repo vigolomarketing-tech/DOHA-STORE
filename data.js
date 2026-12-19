@@ -34,7 +34,7 @@ const S4 = ["S", "M", "L", "XL"];
 const PRODUCTS = [
   // Drop fotografiado: cada modelo tiene una galería propia, sin repetir tomas.
   { id: "remera-negra-box", name: "Remera Negra Box DOHA", price: 25000, category: "Remeras", promo: true, image: REAL + "remera-negra-box-frente.webp", gallery: photos("remera-negra-box-frente", "remera-negra-box-espalda", "remera-negra-box-detalle"), sizes: S4 },
-  { id: "remera-blanca-box", name: "Remera Blanca Box DOHA", price: 25000, category: "Mujer", promo: true, image: REAL + "remera-blanca-box-frente.webp", gallery: photos("remera-blanca-box-frente", "remera-blanca-box-espalda"), sizes: ["XS", "S", "M", "L"] },
+  { id: "remera-blanca-box", name: "Remera Blanca Box · Lámpara DOHA", price: 25000, category: "Mujer", promo: true, image: REAL + "remera-blanca-box-frente.webp", gallery: photos("remera-blanca-box-frente", "remera-blanca-box-espalda"), sizes: ["XS", "S", "M", "L", "XL"] },
   { id: "henley-negra", name: "Remera Henley Negra", price: 25000, category: "Remeras", promo: true, image: REAL + "henley-negra-frente.webp", gallery: photos("henley-negra-frente", "henley-negra-espalda", "henley-negra-detalle"), sizes: S4 },
   { id: "remera-negra-oversize", name: "Remera Negra Oversize Lisa", price: 25000, category: "Remeras", promo: true, image: REAL + "remera-negra-oversize-frente.webp", gallery: photos("remera-negra-oversize-frente", "remera-negra-oversize-lateral"), sizes: S4 },
 
@@ -42,10 +42,9 @@ const PRODUCTS = [
   { id: "remera-blanca-basica", name: "Remera Blanca Básica", price: 25000, category: "Remeras", promo: true, image: IMG + "remera-blanca-basica.webp", sizes: S4 },
   { id: "remera-blanca-logo", name: "Remera Blanca Logo DOHA", price: 25000, category: "Remeras", promo: true, image: IMG + "remera-blanca-logo.webp", sizes: S4 },
   { id: "remera-blanca-palmeras", name: "Remera Blanca Palmeras", price: 25000, category: "Remeras", promo: true, image: IMG + "remera-blanca-palmeras.webp", sizes: S4 },
-  { id: "remera-blanca-lampara", name: "Remera Blanca Lámpara", price: 25000, category: "Remeras", promo: true, image: IMG + "remera-blanca-lampara.webp", sizes: S4 },
   { id: "henley-blanca", name: "Remera Henley Blanca", price: 25000, category: "Remeras", promo: true, image: IMG + "henley-blanca.webp", sizes: S4 },
   { id: "henley-verde", name: "Remera Henley Verde", price: 25000, category: "Remeras", promo: true, image: IMG + "henley-verde.webp", sizes: S4 },
-  { id: "remera-negra", name: "Remera Negra Logo DOHA", price: 25000, category: "Remeras", promo: true, image: REAL + "remera-negra-logo-frente.webp", gallery: photos("remera-negra-logo-frente", "remera-negra-logo-lateral", "remera-negra-logo-detalle"), sizes: S4 },
+  { id: "remera-negra", name: "Remera Negra Logo DOHA", price: 25000, category: "Remeras", alsoCategories: ["Mujer"], promo: true, image: REAL + "remera-negra-logo-frente.webp", gallery: photos("remera-negra-logo-frente", "remera-negra-logo-lateral", "remera-negra-logo-detalle"), sizes: S4 },
   { id: "remera-gris-melange", name: "Remera Gris Melange", price: 25000, category: "Remeras", promo: true, image: REAL + "remera-gris-melange-frente.webp", gallery: photos("remera-gris-melange-frente", "remera-gris-melange-espalda", "remera-gris-melange-detalle", "remera-gris-melange-percha"), sizes: S4 },
   { id: "remera-azul-marino", name: "Remera Azul Marino", price: 25000, category: "Remeras", promo: true, image: IMG + "remera-azul-marino.webp", sizes: S4 },
   { id: "remera-azul-box", name: "Remera Azul Marino Box", price: 25000, category: "Remeras", promo: true, image: IMG + "remera-azul-box.webp", sizes: S4 },
@@ -72,6 +71,9 @@ const PRODUCTS = [
   { id: "pantalon-cargo-jean", name: "Pantalón Cargo Jogger Jean", price: null, category: "Pantalones", image: REAL + "pantalon-cargo-jean-frente.webp", gallery: photos("pantalon-cargo-jean-frente", "pantalon-cargo-jean-look"), sizes: ["S", "M", "L", "XL"] },
 
   { id: "pantalon-cargo-crema", name: "Pantalón Cargo Beige Claro", price: null, category: "Pantalones", image: REAL + "pantalon-cargo-crema-frente.webp", gallery: photos("pantalon-cargo-crema-frente", "pantalon-cargo-crema-look"), sizes: S4 },
+
+  { id: "pantalon-cargo-negro", name: "Pantalón Cargo Negro", price: null, category: "Pantalones", image: REAL + "pantalon-cargo-negro-frente.webp", gallery: photos("pantalon-cargo-negro-frente", "pantalon-cargo-negro-espalda"), sizes: S4 },
+  { id: "pantalon-oscuro-estampado", name: "Pantalón Oscuro Estampado", price: null, category: "Pantalones", image: REAL + "pantalon-oscuro-estampado-frente.webp", gallery: photos("pantalon-oscuro-estampado-frente", "pantalon-oscuro-estampado-espalda"), sizes: S4 },
 
   // Shorts
   { id: "short-blanco", name: "Short Blanco", price: 20000, category: "Shorts", image: IMG + "short-blanco.webp", sizes: S4 },

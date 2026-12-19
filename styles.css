@@ -739,3 +739,6 @@ body.photo-open { overflow: hidden; }
   .photo-viewer { max-width: 96vw; width: 96vw; padding: 9px; }
   .photo-stage img { height: 61dvh; }
 }
+
+/* La portada de pantalones mantiene visible el largo de la prenda. */
+.product-media--pants .product-photo img { object-position: center 62%; }
